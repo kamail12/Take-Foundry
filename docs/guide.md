@@ -1,6 +1,6 @@
 # Take Foundry studio guide
 
-[Install and connect Codex](../README.md#run-it-yourself) · [MCP tools](#mcp-tools) · [Sound](#sound) · [Verify the build](#verify-the-build)
+[Install](../README.md#run-it-yourself) · [Connect an agent](../README.md#connect-your-agent) · [MCP tools](#mcp-tools) · [Sound](#sound) · [Verify the build](#verify-the-build)
 
 ## Read the timeline
 
@@ -102,8 +102,8 @@ Expect 696 frames, 24 fps, 960 × 540 H.264 and 29 seconds of stereo AAC at 48 k
 
 | Symptom | Check |
 | --- | --- |
-| Registered server, no shots | Start the studio and open `http://127.0.0.1:4317/api/state`. Then reopen Codex and call `list_shots`. |
-| Port in use | Use the same alternative port on both sides. For example, start with `STUDIO_PORT=4320 npm start` and register `codex mcp add take_foundry_4320 --env STUDIO_PORT=4320 -- "$(command -v node)" "$PWD/server/mcp.ts"`. |
+| Registered server, no shots | Start the studio and open `http://127.0.0.1:4317/api/state`. Reload the client and call `list_shots`. Test the bridge independently with `node scripts/agent.ts call list_shots`. |
+| Port in use | Use the same alternative port on both sides. For example, start with `STUDIO_PORT=4320 npm start` and generate the matching entry with `STUDIO_PORT=4320 node scripts/agent.ts config`. For terminal calls, set the same variable before `node scripts/agent.ts call list_shots`. |
 | Browser executable missing | Run `npx playwright install chromium --only-shell`. On Linux, install the browser's system dependencies if prompted. |
 | New code, old picture | Rebuild the scene and preview a new take. Existing jobs reuse their files. |
 | Export disabled | Render and select one take for every shot. A completed preview alone does not count as a selection. |
