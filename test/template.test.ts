@@ -61,7 +61,7 @@ test('first launch opens the finished voyage with editable historical notes and 
   assert.equal(await page.locator('.version[aria-pressed=true] .badge').innerText(), 'v2')
   await textbox.fill('Przykład edycji')
   await page.getByRole('button', { name: 'Zapisz zmiany' }).click()
-  await page.getByText('Przykład edycji').waitFor()
+  await page.locator('.note').filter({ hasText: 'Przykład edycji' }).waitFor()
   studio.update('wave', { duration: 9 })
   const reopened = Studio.open(dir)
   assert.equal(reopened.project.notes[0].text, 'Przykład edycji')
