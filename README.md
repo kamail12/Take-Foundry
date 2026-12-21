@@ -26,7 +26,7 @@ Take Foundry runs a local editor, a render queue and a small MCP server. The bro
 
 ## Set up with an agent
 
-Paste this into your agent in the folder where you want the checkout. It needs permission to run local commands. The same prompt works with a native MCP client or a terminal. The checkout includes roughly 185 MiB of example media.
+Paste this into your agent in the folder where you want the checkout. It needs permission to run local commands. Agents with MCP support must register and verify the server in their own client. Only agents without MCP support may use the terminal to call studio tools. The checkout includes roughly 185 MiB of example media.
 
 ```text
 Set up Take Foundry locally for the agent I am using right now.
@@ -39,17 +39,33 @@ Start npm start in a separate process unless this checkout is already running.
 Verify http://127.0.0.1:4317/api/state. If another project owns that port,
 choose an unused local port and use the same STUDIO_PORT for both processes.
 
-Run node scripts/agent.ts config from this checkout. If your client supports
-local MCP over stdio, register take_foundry using its own supported settings
-or CLI and the generated command, args and env. Follow the relevant README
-section. Prefer project scope when supported. Reuse an identical entry.
-Preserve unrelated settings and ask before replacing a conflicting entry.
-If you cannot register tools here, use node scripts/agent.ts call list_shots
-directly. Do not install a different agent.
+Determine whether your own client supports MCP. A missing tool does not
+mean the client lacks MCP support. If unsure, check the client's settings
+or documentation. If support is still unclear, report "MCP unverified"
+and explain what you need to confirm it. Do not use the fallback.
 
-Verify by calling list_shots with the connected tool or the terminal command.
-Report which route worked, the film title, shot count, note count and editor
-URL. If a reload or permission is needed, tell me the exact remaining step.
+If your client supports MCP, run node scripts/agent.ts config and register
+take_foundry in this client using its supported settings or CLI. Use the
+generated command, args and env. Prefer project scope. Reuse an identical
+entry, preserve other settings and ask before replacing a conflicting entry.
+Enable the server and reload tool discovery as needed. Do not stop after
+printing the configuration or listing tools.
+
+Use this session's native MCP tool interface to call list_shots on the
+take_foundry server with {"notes":"all"}. Report "MCP verified" only after
+that call succeeds and returns the intended project's title, shots and notes.
+Report the title, shot count and note count from that result. Include the
+editor URL for the port you started.
+A shell command, HTTP response or standalone MCP client cannot verify this.
+
+If the call fails, fix the configuration and retry natively. If blocked by a
+permission, reload, missing stdio support or any other issue, report
+"MCP unverified" with the exact next step. After it is resolved, retry the native
+call before claiming success. Never switch to the terminal to bypass a blocker.
+
+Only if you confirm that your client has no MCP support, run
+node scripts/agent.ts call list_shots. On success report "Terminal only"
+with the live project details and URL. If it fails, report the error.
 Leave the project intact. Do not approve takes, upload files or push changes.
 ```
 
@@ -73,9 +89,9 @@ Open **[127.0.0.1:4317](http://127.0.0.1:4317)**. Choose **EN** in the top bar f
 
 ## Connect your agent
 
-Keep the studio running. Use a second terminal at the repository root. Choose **one** route for your client.
+Keep the studio running. Run setup commands from the repository root in a second terminal. If your client supports MCP, register the server in that client and [verify it natively](#verify-the-connection). Shell commands can install and configure the server. They cannot prove that your agent can invoke it.
 
-[Local MCP](#any-local-mcp-client) · [Terminal](#agents-with-terminal-access) · [Cursor](#cursor) · [Antigravity](#antigravity) · [Codex](#codex) · [Verify](#verify-the-connection)
+[Local MCP](#any-local-mcp-client) · [Cursor](#cursor) · [Antigravity](#antigravity) · [Codex](#codex) · [Verify](#verify-the-connection) · [No MCP support](#agents-without-mcp-support)
 
 ### Any local MCP client
 
@@ -93,19 +109,7 @@ This prints ready-to-use JSON with absolute paths for your machine. It makes no 
 | Arguments | The generated `args` array, with the path to `server/mcp.ts` as a single argument |
 | Environment | The generated `env` object, including `STUDIO_PORT` |
 
-Your client launches the bridge and keeps its stdin and stdout open. The editor URL serves the local app and is not an MCP endpoint. An agent limited to remote HTTP connections needs a local client or terminal to reach this studio. Keep the port private. Regenerate the settings if you move the checkout or change Node installations.
-
-### Agents with terminal access
-
-An agent that can run commands on the studio machine can call any [studio tool](docs/guide.md#mcp-tools) through the bundled MCP client. No registration is needed. Try these read-only commands.
-
-```sh
-node scripts/agent.ts call list_shots
-node scripts/agent.ts call get_audio
-node scripts/agent.ts call get_review_frames '{"shotId":"wave","version":5}'
-```
-
-Use `node scripts/agent.ts call TOOL` followed by an optional JSON object as a single argument. The quoting above is for POSIX shells. The command returns JSON and exits with a nonzero status on failure. Review frames are listed by filename inside `.studio/media/`. Native MCP clients also receive the images directly.
+Your client launches the bridge and keeps its stdin and stdout open. The editor URL serves the local app and is not an MCP endpoint. A client that supports only remote MCP cannot launch this local stdio server. Report the connection as unverified. Keep the port private. Regenerate the settings if you move the checkout or change Node installations.
 
 ### Cursor
 
@@ -141,15 +145,35 @@ In PowerShell, use `codex mcp add take_foundry -- (Get-Command node).Source (Res
 
 ### Verify the connection
 
-Reload your client's tools if needed. Paste this into your agent.
+Paste this into the same client that you configured, including after a restart.
 
 ```text
-Call take_foundry's list_shots with notes set to all. If using the terminal,
-run node scripts/agent.ts call list_shots. Summarize the history of the wave
-shot and tell me which takes have feedback. Do not change the project.
+Use your native MCP tool interface to call list_shots on take_foundry with
+{"notes":"all"}. Report "MCP verified" only when this native call succeeds
+for the intended project. Give the title, shot count and note count from the
+response. Do not substitute shell commands, a separate client or HTTP checks.
+
+If the tool is missing or fails, check registration, permission and port,
+reload the tools and retry natively. If still blocked, report "MCP unverified"
+and the exact next step. Unknown support or unavailable stdio is a blocker.
+
+Only if this client has no MCP support, run node scripts/agent.ts call list_shots.
+Report "Terminal only" on success, or the error on failure. Do not change the film.
 ```
 
-The included project has **5 shots, 14 takes and 4 notes**. Two notes share one frame. A successful tool call confirms the connection. The terminal route verifies the local bridge independently of your client's registration.
+The unmodified sample has **5 shots, 14 takes and 4 notes**. These numbers are a reference for checking the live response. Your own project may differ.
+
+### Agents without MCP support
+
+Use this fallback **only when the agent has no MCP support** and can run local commands. The bundled client exposes the [studio tools](docs/guide.md#mcp-tools) to the shell. These examples are read-only.
+
+```sh
+node scripts/agent.ts call list_shots
+node scripts/agent.ts call get_audio
+node scripts/agent.ts call get_review_frames '{"shotId":"wave","version":5}'
+```
+
+Use `node scripts/agent.ts call TOOL` followed by an optional JSON object as a single argument. The quoting above is for POSIX shells. The command returns JSON and exits with a nonzero status on failure. Review frames are listed by filename inside `.studio/media/`. Native MCP clients also receive the images directly.
 
 ## Make your first revision
 
