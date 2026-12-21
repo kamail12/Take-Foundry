@@ -26,48 +26,56 @@ Take Foundry runs a local editor, a render queue and a small MCP server. The bro
 
 ## Set up with an agent
 
-Paste this into your agent in the folder where you want the checkout. It needs permission to run local commands. Agents with MCP support must register and verify the server in their own client. Only agents without MCP support may use the terminal to call studio tools. The checkout includes roughly 185 MiB of example media.
+Start in an empty folder in your signed-in interactive agent. Paste the entire block once. Allow the requested local setup and MCP permissions. If the client loads new tools only at startup, the setup can open the same CLI in another terminal with the check already filled in. The result appears there.
 
 ```text
-Set up Take Foundry locally for the agent I am using right now.
-Clone https://github.com/kamail12/Take-Foundry.git or reuse the matching
-checkout. Preserve local changes. Read the README in the repository root.
-Check Git, Node.js 24, npm, FFmpeg with libx264 and AAC, and ffprobe.
-Ask before installing missing system tools. Run npm ci, then
-npx playwright install chromium --only-shell and npm run build.
-Start npm start in a separate process unless this checkout is already running.
-Verify http://127.0.0.1:4317/api/state. If another project owns that port,
-choose an unused local port and use the same STUDIO_PORT for both processes.
+Set up Take Foundry for this agent on this computer. Use a matching checkout
+or git clone https://github.com/kamail12/Take-Foundry.git and enter it.
+Preserve existing work. Check Git, Node.js 24+, npm, FFmpeg and ffprobe.
+Ask before installing missing system tools. Read the README in the checkout.
 
-Determine whether your own client supports MCP. A missing tool does not
-mean the client lacks MCP support. If unsure, check the client's settings
-or documentation. If support is still unclear, report "MCP unverified"
-and explain what you need to confirm it. Do not use the fallback.
+Run ONE matching command from the root, requesting normal permissions for
+downloads, background startup and registration in my client as needed.
+Codex: npm run setup -- codex
+Antigravity CLI: npm run setup -- antigravity
+Cursor: npm run setup -- cursor
+Other MCP clients: npm run setup -- generic and merge the generated entry
+into this client's supported settings. Do not overwrite conflicting entries.
+The setup command handles install, build and server startup. Do not run npm
+start. Report the URL printed by npm run studio:status.
 
-If your client supports MCP, run node scripts/agent.ts config and register
-take_foundry in this client using its supported settings or CLI. Use the
-generated command, args and env. Prefer project scope. Reuse an identical
-entry, preserve other settings and ask before replacing a conflicting entry.
-Enable the server and reload tool discovery as needed. Do not stop after
-printing the configuration or listing tools.
+Enable and refresh take_foundry. Use this client's native list_shots tool
+on take_foundry with {"notes":"all"}. If the new tool is not loaded in this
+session, automatically open ONE fresh interactive verification session of
+this same client. For Codex run npm run verify -- codex --window and for
+Antigravity CLI run npm run verify -- antigravity --window. I authorize that
+window with the prefilled read-only check. Request approvals normally.
+Do not ask me to paste a second prompt. Never bypass a denied permission.
 
-Use this session's native MCP tool interface to call list_shots on the
-take_foundry server with {"notes":"all"}. Report "MCP verified" only after
-that call succeeds and returns the intended project's title, shots and notes.
-Report the title, shot count and note count from that result. Include the
-editor URL for the port you started.
-A shell command, HTTP response or standalone MCP client cannot verify this.
-
-If the call fails, fix the configuration and retry natively. If blocked by a
-permission, reload, missing stdio support or any other issue, report
-"MCP unverified" with the exact next step. After it is resolved, retry the native
-call before claiming success. Never switch to the terminal to bypass a blocker.
-
-Only if you confirm that your client has no MCP support, run
-node scripts/agent.ts call list_shots. On success report "Terminal only"
-with the live project details and URL. If it fails, report the error.
-Leave the project intact. Do not approve takes, upload files or push changes.
+Only report "MCP verified" after native success with the live title, shot
+count and note count. A new window alone means verification is pending.
+If blocked, report "MCP unverified", the blocker and exact next step.
+Never substitute HTTP, terminal tools or a standalone MCP client for native
+verification. Only if this agent has no MCP support, run both commands below
+and report "Terminal only".
+npm run setup -- terminal
+node scripts/agent.ts call list_shots
+Keep the film unchanged. Do not approve takes, upload files or push changes.
 ```
+
+The first checkout includes about 185 MiB of example media. Native CLI verification uses your current account and its usual limits. Terminal handoff supports tmux, macOS Terminal and Linux desktops with `x-terminal-emulator`. Headless sessions and clients without a supported window launcher may require opening a terminal yourself. If a client asks to trust the checkout or allow `list_shots`, review that request.
+
+### Background studio
+
+| Command | Effect |
+| --- | --- |
+| `npm run studio:status` | Print this checkout’s current URL, port and process ID |
+| `npm run studio:up` | Start or resume the built studio, or reuse its existing process |
+| `npm run studio:stop` | Pause the studio and prevent automatic restart until you resume it |
+
+The setup command installs dependencies on a fresh checkout, downloads the headless browser, builds the project and starts a detached loopback server. A busy default port triggers automatic selection of a free port. Each checkout stores its runtime information in `.studio/`. Logs are in `.studio/server.log`. Run setup again to resume an interrupted registration.
+
+The managed MCP bridge reconnects to this checkout and starts the backend if a client cleaned up its processes. This requires a working build and permission to launch local processes. It does not install a system service. Stop the studio before moving the project. After changes to dependencies or source, stop it, run `npm ci` and `npm run build`, then `npm run studio:up`.
 
 ## Run it yourself
 
@@ -89,14 +97,14 @@ Open **[127.0.0.1:4317](http://127.0.0.1:4317)**. Choose **EN** in the top bar f
 
 ## Connect your agent
 
-Keep the studio running. Run setup commands from the repository root in a second terminal. If your client supports MCP, register the server in that client and [verify it natively](#verify-the-connection). Shell commands can install and configure the server. They cannot prove that your agent can invoke it.
+The prompt handles registration. For manual setup run the appropriate command from the repository root. Existing conflicting registrations need your review. If your client supports MCP, register the server in that client and [verify it natively](#verify-the-connection). Shell commands can install and configure the server. They cannot prove that your agent can invoke it.
 
 [Local MCP](#any-local-mcp-client) · [Cursor](#cursor) · [Antigravity](#antigravity) · [Codex](#codex) · [Verify](#verify-the-connection) · [No MCP support](#agents-without-mcp-support)
 
 ### Any local MCP client
 
 ```sh
-node scripts/agent.ts config
+node scripts/register.ts generic
 ```
 
 This prints ready-to-use JSON with absolute paths for your machine. It makes no changes. For clients with an `mcpServers` object, merge only the `take_foundry` entry into that object. If your client uses a form, TOML or a different schema, map the same values into its local server settings.
@@ -106,46 +114,28 @@ This prints ready-to-use JSON with absolute paths for your machine. It makes no 
 | Name | `take_foundry` |
 | Transport | `stdio` |
 | Executable | The generated `command` (Node.js) |
-| Arguments | The generated `args` array, with the path to `server/mcp.ts` as a single argument |
+| Arguments | The generated `args` array, with the path to `server/managed.ts` as a single argument |
 | Environment | The generated `env` object, including `STUDIO_PORT` |
 
 Your client launches the bridge and keeps its stdin and stdout open. The editor URL serves the local app and is not an MCP endpoint. A client that supports only remote MCP cannot launch this local stdio server. Report the connection as unverified. Keep the port private. Regenerate the settings if you move the checkout or change Node installations.
 
 ### Cursor
 
-Open the repository as the workspace and run this from its root.
-
-```sh
-node scripts/agent.ts cursor
-```
-
-This creates `.cursor/mcp.json` only if it is missing. If you already have different settings, the command leaves them untouched. Run `node scripts/agent.ts config` and merge the entry as described above. Enable the server in Cursor if prompted.
+Open the repository as the workspace and run `npm run setup -- cursor`. This creates `.cursor/mcp.json` only if missing. If the file contains other settings, merge the entry printed by `node scripts/register.ts generic`. Enable the server in Cursor if prompted.
 
 ### Antigravity
 
-For the CLI, run `agy mcp list` first. If `take_foundry` is absent, register it once. These commands use the default studio port.
-
-```sh
-agy mcp add --type stdio take_foundry "$(command -v node)" "$PWD/server/mcp.ts"
-agy mcp list
-```
-
-In PowerShell, use `agy mcp add --type stdio take_foundry (Get-Command node).Source (Resolve-Path .\server\mcp.ts).Path`. For the editor, open its MCP server settings and merge the entry from `node scripts/agent.ts config` into its MCP configuration. Check for an existing registration first.
+Run `npm run setup -- antigravity` with `agy` on PATH. The installer uses `agy mcp add` for the current CLI profile. Check the entry with `agy mcp list`. In the editor without the CLI, use the generic settings above.
 
 ### Codex
 
-Run `codex mcp list` first. If `take_foundry` is absent, register it once.
-
-```sh
-codex mcp add take_foundry -- "$(command -v node)" "$PWD/server/mcp.ts"
-codex mcp get take_foundry
-```
-
-In PowerShell, use `codex mcp add take_foundry -- (Get-Command node).Source (Resolve-Path .\server\mcp.ts).Path`. Open the checkout in a fresh session. The optional `$film-studio` skill gives Codex the same workflow described in the [agent guide](.agents/skills/film-studio/SKILL.md).
+Run `npm run setup -- codex` with `codex` on PATH. The installer registers a stdio server in the current CLI profile. Check it with `codex mcp get take_foundry`. The optional `$film-studio` skill describes the [review workflow](.agents/skills/film-studio/SKILL.md).
 
 ### Verify the connection
 
-Paste this into the same client that you configured, including after a restart.
+If your interactive client needs a fresh session, run `npm run verify -- codex` or `npm run verify -- antigravity` in a terminal. The launcher supplies the prompt, leaving tool approval to you. Add `--window` to request a new terminal. It does not change your approval policy.
+
+For a manual check in an existing session, use this prompt.
 
 ```text
 Use your native MCP tool interface to call list_shots on take_foundry with
