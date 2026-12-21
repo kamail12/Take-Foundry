@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.studio/
+.env*
+.DS_Store
+*.log
+
+/kontrola.jpg
+
+# Local credentials, workspace settings and private exports
+.npmrc
+.codex/
+.idea/
+.vscode/
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+coverage/
+playwright-report/
+test-results/
+/audio/*
+!/audio/README.md
