@@ -42,7 +42,7 @@ function stream(req: IncomingMessage, res: ServerResponse, file: string) {
   data.on('error', () => res.destroy()).pipe(res)
 }
 
-export async function listen(studio: Studio, requested = 4317) {
+export async function listen(studio: Studio, requested = 4317, instance?: string) {
   const sheets = new Map<string, Promise<Buffer>>()
   const server = createServer(async (req, res) => {
     const path = req.url ?? ''
@@ -84,6 +84,7 @@ export async function listen(studio: Studio, requested = 4317) {
           res.setHeader('content-type', 'image/jpeg')
           return res.end(data)
         }
+        if (instance && path === '/api/instance') return res.end(instance)
         if (path === '/api/state')
           return res.end(JSON.stringify({ project: studio.project, jobs: studio.jobs, cue: studio.cue }))
         if (path === '/' || /^\/assets\/[\w.-]+\.(js|css|png|woff2)$/.test(path))

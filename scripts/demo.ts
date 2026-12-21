@@ -1,3 +1,4 @@
+import { bridgeSettings } from './settings.ts'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js'
@@ -7,13 +8,7 @@ import type { State, Job } from '../server/studio.ts'
 import type { Project } from '../server/project.ts'
 
 const client = new Client({ name: 'workprint', version: '1' })
-await client.connect(
-  new StdioClientTransport({
-    command: process.execPath,
-    args: ['server/mcp.ts'],
-    env: { STUDIO_PORT: process.env.STUDIO_PORT ?? '4317' },
-  })
-)
+await client.connect(new StdioClientTransport(bridgeSettings()))
 async function call<T>(name: string, args = {}) {
   const res = CallToolResultSchema.parse(await client.callTool({ name, arguments: args }))
   if (res.isError) throw Error(JSON.stringify(res.content))

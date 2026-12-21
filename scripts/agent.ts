@@ -1,30 +1,10 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { bridgeSettings, configureCursor } from './settings.ts'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js'
 
-const bridge = {
-  command: process.execPath,
-  args: [join(import.meta.dirname, '..', 'server', 'mcp.ts')],
-  env: { STUDIO_PORT: process.env.STUDIO_PORT ?? '4317' },
-}
+const bridge = bridgeSettings()
 const config = JSON.stringify({ mcpServers: { take_foundry: bridge } }, null, 2) + '\n'
-
-function configureCursor() {
-  const file = join('.cursor', 'mcp.json')
-  mkdirSync('.cursor', { recursive: true })
-  try {
-    writeFileSync(file, config, { flag: 'wx' })
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
-    if (readFileSync(file, 'utf8') !== config)
-      throw Error(
-        'Existing .cursor/mcp.json preserved. Merge the take_foundry entry from node scripts/agent.ts config.'
-      )
-  }
-  console.log('Ready: ' + file)
-}
 
 async function call(name: string, raw = '{}') {
   const args = JSON.parse(raw)
@@ -47,7 +27,7 @@ async function call(name: string, raw = '{}') {
 try {
   const [action, tool, args, ...extra] = process.argv.slice(2)
   if (action === 'config' && !tool) process.stdout.write(config)
-  else if (action === 'cursor' && !tool) configureCursor()
+  else if (action === 'cursor' && !tool) configureCursor(config)
   else if (action === 'call' && tool && !extra.length) await call(tool, args)
   else throw Error('Usage: node scripts/agent.ts config | cursor | call TOOL [JSON]')
 } catch (error) {
