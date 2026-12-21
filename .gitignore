@@ -22,3 +22,7 @@ playwright-report/
 test-results/
 /audio/*
 !/audio/README.md
+
+# Local MCP client settings contain machine-specific paths
+.cursor/mcp.json
+.mcp.json
