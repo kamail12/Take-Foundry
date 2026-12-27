@@ -1,0 +1,22 @@
+[package]
+name = "tf-cli"
+description = "Command line and MCP server of TakeFoundry."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "takefoundry"
+path = "src/main.rs"
+
+[dependencies]
+tf-core.workspace = true
+tf-engine.workspace = true
+tf-media.workspace = true
+tf-scene.workspace = true
+schemars.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

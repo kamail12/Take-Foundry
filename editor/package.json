@@ -1,0 +1,27 @@
+{
+  "name": "takefoundry-editor",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "types": "node scripts/types.mjs",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "build:ui": "npm run build --workspace apps/desktop",
+    "app": "npm run app --workspace apps/desktop",
+    "app:build": "npm run notices && npm run app:build --workspace apps/desktop",
+    "e2e": "playwright test",
+    "notices": "node scripts/notices.mjs --texts apps/desktop/src-tauri/licences/THIRD_PARTY_LICENSES.txt"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/tf-core", "crates/tf-media", "crates/tf-scene", "crates/tf-engine", "crates/tf-cli", "apps/desktop/src-tauri"]
+default-members = ["crates/tf-core", "crates/tf-media", "crates/tf-scene", "crates/tf-engine", "crates/tf-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+tf-core = { path = "crates/tf-core" }
+tf-media = { path = "crates/tf-media" }
+tf-scene = { path = "crates/tf-scene" }
+tf-engine = { path = "crates/tf-engine" }
+tf-cli = { path = "crates/tf-cli" }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+schemars = "1"
+thiserror = "2"
+rayon = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# macOS 27 refuses to load compiler plugins whose symbols were stripped.
+[profile.release.build-override]
+strip = false
+
+# Pixel loops are unusable without optimisation, even while developing.
+[profile.dev.package.tf-media]
+opt-level = 3
+[profile.dev.package.tf-scene]
+opt-level = 3
+[profile.dev.package."*"]
+opt-level = 2

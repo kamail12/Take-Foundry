@@ -1,0 +1,10 @@
+{
+  "name": "@takefoundry/editor-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./src/index.ts",
+  "dependencies": { "@takefoundry/editor-client": "0.1.0" },
+  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" }
+}

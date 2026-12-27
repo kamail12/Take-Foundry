@@ -1,0 +1,16 @@
+[package]
+name = "tf-core"
+description = "TakeFoundry project model, integer time, edit operations and anchored annotations. No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest = "1"

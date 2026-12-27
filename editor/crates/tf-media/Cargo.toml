@@ -1,0 +1,45 @@
+[package]
+name = "tf-media"
+description = "Reading, compositing, mixing and writing of films for TakeFoundry, on the codecs of the operating system."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tf-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+rayon.workspace = true
+bytemuck = { version = "1", features = ["derive"] }
+cosmic-text = "0.15"
+fs4 = "0.13"
+memmap2 = "0.9"
+pollster = "0.4"
+sha2 = "0.10"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = { version = "0.6", features = ["exception"] }
+objc2-av-foundation = { version = "0.3", features = ["objc2-core-audio-types", "objc2-core-foundation", "objc2-core-media", "objc2-core-video"] }
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["AVAudioSettings", "std"] }
+objc2-core-audio-types = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-core-media = { version = "0.3", features = ["objc2-core-audio-types", "objc2-core-video"] }
+objc2-core-video = { version = "0.3", features = ["objc2-io-surface", "objc2-metal"] }
+objc2-foundation = "0.3"
+objc2-image-io = { version = "0.3", features = ["objc2-core-graphics"] }
+objc2-io-surface = "0.3"
+objc2-metal = { version = "0.3", features = ["objc2-io-surface"] }
+wgpu = { version = "31", default-features = false, features = ["metal", "std", "wgsl"] }
+
+[target.'cfg(windows)'.dependencies]
+wgpu = { version = "31", default-features = false, features = ["dx12", "std", "wgsl"] }
+
+[target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
+wgpu = { version = "31", default-features = false, features = ["std", "vulkan", "wgsl"] }
+
+[dev-dependencies]
+tempfile = "3"

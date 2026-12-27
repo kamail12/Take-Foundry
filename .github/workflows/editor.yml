@@ -1,0 +1,83 @@
+# Tests of the editor in editor/. Runs on request and for changes to that folder.
+name: editor
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [editor/**, .github/workflows/editor.yml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: editor
+    shell: bash
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Rust 1.93.1
+        run: |
+          rustup toolchain install 1.93.1 --profile minimal --component clippy
+          rustup default 1.93.1
+      - run: npm ci
+      - run: npm run check
+      - run: node scripts/types.mjs --check
+      - run: npm test
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: npm run build:ui
+      - name: Interface tests
+        run: |
+          cargo build -p tf-cli
+          npx playwright install --with-deps chromium webkit
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: interface
+          path: editor/test-results
+
+  # Films are read and written by the codecs of the operating system. The module for Windows and
+  # Linux is not written yet, so there the editing core is tested and the rest has to compile.
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          rustup toolchain install 1.93.1 --profile minimal
+          rustup default 1.93.1
+      - run: cargo test -p tf-core
+      - run: cargo check -p tf-cli
+
+  package:
+    needs: test
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          rustup toolchain install 1.93.1 --profile minimal
+          rustup default 1.93.1
+      - run: npm ci
+      - run: npm run app:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TakeFoundry-macos
+          path: editor/target/release/bundle/dmg/*.dmg
+          if-no-files-found: error

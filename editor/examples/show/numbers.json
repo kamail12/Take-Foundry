@@ -1,0 +1,5 @@
+{
+  "title": "Frames written per second",
+  "note": "Exports on an M1 Max, sound included",
+  "rows": [["1080p, 60 fps", 344], ["1080p, 120 fps", 340], ["9:16, 60 fps", 348], ["4K, 60 fps", 100]]
+}

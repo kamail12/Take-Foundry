@@ -1,0 +1,9 @@
+target/
+node_modules/
+dist/
+*.partial.mp4
+/vendor/
+/apps/desktop/src-tauri/licences/
+/apps/desktop/src-tauri/gen/schemas/
+/test-results/
+/playwright-report/
